@@ -113,6 +113,18 @@ class UserRestControllerTest {
                 .andExpect(IntegrationTestUtils.validUserModel());
     }
 
+    @WithMockJWTUser
+    @Test
+    void when_put_user_expect_status_ok_when_with_all_data_request() throws Exception {
+        when(userService.updateUser(anyLong(), any(UserUpdateRequest.class))).thenReturn(sampleUser());
+
+        mockMvc.perform(put("/user")
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(samplePutDTOWithData())))
+                .andExpect(status().isOk())
+                .andExpect(IntegrationTestUtils.validUserModel());
+    }
+
     private static Stream<Arguments> provideInvalidPostDTO() {
         return Stream.of(
                 Arguments.of(new UserPostRequestDTO("not-email", "username", "password")),
@@ -135,6 +147,10 @@ class UserRestControllerTest {
 
     private UserPutRequestDTO samplePutDTO() {
         return new UserPutRequestDTO("new-user@email.com", null, null, null, null);
+    }
+
+    private UserPutRequestDTO samplePutDTOWithData() {
+        return new UserPutRequestDTO("new-user@email.com", "aline", "aline", "teste", "teste.png");
     }
 
 }

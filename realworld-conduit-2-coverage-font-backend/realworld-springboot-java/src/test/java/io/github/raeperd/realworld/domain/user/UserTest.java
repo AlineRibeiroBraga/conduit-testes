@@ -1,5 +1,10 @@
 package io.github.raeperd.realworld.domain.user;
 
+import io.github.raeperd.realworld.domain.article.Article;
+import io.github.raeperd.realworld.domain.article.ArticleContents;
+import io.github.raeperd.realworld.domain.article.ArticleTitle;
+import io.github.raeperd.realworld.domain.article.ArticleUpdateRequest;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -121,5 +126,22 @@ class UserTest {
         user.changeImage(imageToChange);
 
         assertThat(user.getImage()).isEqualTo(imageToChange);
+    }
+
+    @Test
+    void when_not_user_owner_try_changing_update_article(){
+        final var user = User.of(emailMock, userNameMock, passwordMock);
+        final var user2 = User.of(emailMock, userNameMock, passwordMock);
+        final var articleContents = new ArticleContents("", ArticleTitle.of(""), "", null);
+        final var article = new Article(
+                user2,
+                articleContents
+        );
+
+        Assertions.assertThatThrownBy(() -> user.updateArticle(article, ArticleUpdateRequest.builder()
+                .bodyToUpdate("")
+                .descriptionToUpdate("")
+                .titleToUpdate(ArticleTitle.of(""))
+                .build())).isInstanceOf(IllegalAccessError.class);
     }
 }
